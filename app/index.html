@@ -1,0 +1,183 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="theme-color" content="#f5f7fb">
+    <meta name="description" content="A clear, contributor-friendly overview of project status, ownership, activity, and priority.">
+    <title>Project Pulse</title>
+    <link rel="stylesheet" href="styles.css">
+  </head>
+  <body>
+    <div class="page-shell">
+      <header class="site-header">
+        <a class="brand" href="./" aria-label="Project Pulse home">
+          <span class="brand-mark" aria-hidden="true">P</span>
+          <span>Project <strong>Pulse</strong></span>
+        </a>
+        <span class="header-note"><span class="live-dot" aria-hidden="true"></span> Team overview</span>
+      </header>
+
+      <main>
+        <section class="intro" aria-labelledby="page-title">
+          <div class="intro-copy">
+            <p class="eyebrow">MONA'S TEAM · PROJECT OVERVIEW</p>
+            <h1 id="page-title">A pulse check on <span>what's moving.</span></h1>
+            <p class="intro-description">See who's building what, what's changed recently, and where the team should focus next.</p>
+          </div>
+          <div class="updated-pill"><span aria-hidden="true">✦</span> Clear view. Better momentum.</div>
+        </section>
+
+        <section class="summary" aria-label="Project summary">
+          <article class="summary-card">
+            <span class="summary-label">Projects tracked</span>
+            <span class="summary-value" id="project-count">—</span>
+            <span class="summary-detail">Across the team</span>
+          </article>
+          <article class="summary-card">
+            <span class="summary-label">In motion</span>
+            <span class="summary-value" id="active-count">—</span>
+            <span class="summary-detail">Currently active</span>
+          </article>
+          <article class="summary-card summary-card-priority">
+            <span class="summary-label">Needs attention</span>
+            <span class="summary-value" id="priority-count">—</span>
+            <span class="summary-detail">High-priority projects</span>
+          </article>
+        </section>
+
+        <section class="projects-section" aria-labelledby="projects-heading">
+          <div class="section-heading">
+            <div>
+              <p class="eyebrow">THE WORK</p>
+              <h2 id="projects-heading">Projects</h2>
+            </div>
+            <p class="section-caption">A little context goes a long way.</p>
+          </div>
+          <div class="dashboard" id="project-list" aria-live="polite" aria-busy="true">
+            <p class="loading-message" role="status">Loading projects…</p>
+          </div>
+        </section>
+      </main>
+
+      <footer class="site-footer">
+        <span>Project Pulse</span>
+        <span>Made for teams that move together.</span>
+      </footer>
+    </div>
+
+    <script>
+      const projectList = document.querySelector("#project-list");
+      const projectCount = document.querySelector("#project-count");
+      const activeCount = document.querySelector("#active-count");
+      const priorityCount = document.querySelector("#priority-count");
+
+      function createProjectCard(project) {
+        const card = document.createElement("article");
+        card.className = "project-card";
+
+        const topLine = document.createElement("div");
+        topLine.className = "card-topline";
+
+        const status = document.createElement("span");
+        status.className = "status-badge";
+        status.textContent = project.status;
+        const normalizedStatus = project.status.toLowerCase();
+        if (normalizedStatus.includes("risk") || normalizedStatus.includes("blocked")) {
+          status.classList.add("status-attention");
+        } else if (normalizedStatus.includes("track") || normalizedStatus.includes("complete")) {
+          status.classList.add("status-positive");
+        } else {
+          status.classList.add("status-progress");
+        }
+
+        const priority = document.createElement("span");
+        priority.className = "priority-badge";
+        const normalizedPriority = project.priority.toLowerCase();
+        priority.textContent = `${project.priority} priority`;
+        priority.classList.add(
+          normalizedPriority === "high" || normalizedPriority === "critical"
+            ? "priority-high"
+            : normalizedPriority === "medium"
+              ? "priority-medium"
+              : "priority-low"
+        );
+
+        topLine.append(status, priority);
+
+        const title = document.createElement("h3");
+        title.className = "project-name";
+        title.textContent = project.name;
+
+        const owner = document.createElement("p");
+        owner.className = "project-owner";
+        owner.textContent = `Owned by ${project.owner}`;
+
+        const activity = document.createElement("div");
+        activity.className = "activity-block";
+        const activityLabel = document.createElement("span");
+        activityLabel.className = "activity-label";
+        activityLabel.textContent = "RECENT ACTIVITY";
+        const activityText = document.createElement("p");
+        activityText.className = "activity-text";
+        activityText.textContent = project.recentActivity;
+        activity.append(activityLabel, activityText);
+
+        card.append(topLine, title, owner, activity);
+        return card;
+      }
+
+      async function loadProjects() {
+        try {
+          const response = await fetch("project-data.json");
+          if (!response.ok) {
+            throw new Error(`Project data request failed (${response.status}).`);
+          }
+
+          const data = await response.json();
+          if (!Array.isArray(data.projects)) {
+            throw new Error("Project data must contain a projects array.");
+          }
+
+          const projects = data.projects;
+          const hasRequiredFields = projects.every((project) =>
+            ["name", "owner", "status", "recentActivity", "priority"].every(
+              (field) => typeof project[field] === "string" && project[field].trim() !== ""
+            )
+          );
+          if (!hasRequiredFields) {
+            throw new Error("Each project must include name, owner, status, recentActivity, and priority.");
+          }
+
+          projectCount.textContent = String(projects.length);
+          activeCount.textContent = String(
+            projects.filter((project) => !/complete|archived/i.test(project.status)).length
+          );
+          priorityCount.textContent = String(
+            projects.filter((project) => /^(high|critical)$/i.test(project.priority)).length
+          );
+
+          projectList.replaceChildren();
+          if (projects.length === 0) {
+            const emptyMessage = document.createElement("p");
+            emptyMessage.className = "empty-message";
+            emptyMessage.textContent = "No projects to show yet. Check back soon.";
+            projectList.append(emptyMessage);
+          } else {
+            projectList.append(...projects.map(createProjectCard));
+          }
+        } catch (error) {
+          const errorMessage = document.createElement("p");
+          errorMessage.className = "error-message";
+          errorMessage.setAttribute("role", "alert");
+          errorMessage.textContent = `Couldn't load projects. ${error.message}`;
+          projectList.replaceChildren(errorMessage);
+        } finally {
+          projectList.setAttribute("aria-busy", "false");
+        }
+      }
+
+      loadProjects();
+    </script>
+  </body>
+</html>

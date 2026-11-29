@@ -1,0 +1,46 @@
+{
+  "projects": [
+    {
+      "name": "Atlas onboarding",
+      "owner": "Maya Chen",
+      "status": "On track",
+      "recentActivity": "Simplified the first-run checklist and shared it with the support team.",
+      "priority": "High"
+    },
+    {
+      "name": "Beacon analytics",
+      "owner": "Jordan Lee",
+      "status": "In progress",
+      "recentActivity": "Connected the event pipeline; dashboard review is scheduled for Thursday.",
+      "priority": "Medium"
+    },
+    {
+      "name": "Canvas design system",
+      "owner": "Avery Patel",
+      "status": "On track",
+      "recentActivity": "Published updated form patterns and gathered feedback from three product squads.",
+      "priority": "Low"
+    },
+    {
+      "name": "Northstar mobile",
+      "owner": "Sam Rivera",
+      "status": "At risk",
+      "recentActivity": "A device-testing delay may affect the release candidate; a revised schedule is in progress.",
+      "priority": "High"
+    },
+    {
+      "name": "Orbit reliability",
+      "owner": "Taylor Brooks",
+      "status": "In progress",
+      "recentActivity": "Completed the first resilience drill and documented two follow-up actions.",
+      "priority": "Medium"
+    },
+    {
+      "name": "Relay partner portal",
+      "owner": "Casey Morgan",
+      "status": "Planning",
+      "recentActivity": "Aligned with partner teams on the launch scope and success measures.",
+      "priority": "Low"
+    }
+  ]
+}
